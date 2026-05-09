@@ -1,0 +1,55 @@
+#Clonal Selection
+import random
+
+# Fitness function (maximize)
+def fitness(x):
+    return x * x
+
+# Initialize population
+def init_population(size):
+    return [random.uniform(-10, 10) for _ in range(size)]
+
+# Selection
+def select(population, n):
+    return sorted(population, key=fitness, reverse=True)[:n]
+
+# Cloning
+def clone(selected, clone_factor):
+    clones = []
+    for s in selected:
+        clones += [s] * clone_factor
+    return clones
+
+# Mutation (based on fitness → better = less mutation)
+def mutate(clones):
+    mutated = []
+    for c in clones:
+        mutation_rate = 1 / (1 + fitness(c))  # adaptive mutation
+        new = c + random.uniform(-mutation_rate, mutation_rate)
+        mutated.append(new)
+    return mutated
+
+# Replacement + diversity
+def replace(population, mutated, new_random=2):
+    # Add random antibodies for diversity
+    new_individuals = [random.uniform(-10, 10) for _ in range(new_random)]
+
+    combined = population + mutated + new_individuals
+    return sorted(combined, key=fitness, reverse=True)[:len(population)]
+
+# ---------------- MAIN ----------------
+pop_size = 10
+generations = 20
+
+population = init_population(pop_size)
+
+for gen in range(generations):
+    selected = select(population, 3)
+    clones = clone(selected, 5)
+    mutated = mutate(clones)
+    population = replace(population, mutated)
+
+    best = max(population, key=fitness)
+    print(f"Generation {gen+1}: Best = {best:.4f}, Fitness = {fitness(best):.4f}")
+
+print("\nFinal Best Solution:", best)
